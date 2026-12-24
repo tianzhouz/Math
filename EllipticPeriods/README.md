@@ -1,6 +1,6 @@
 # A single moving point on a fixed non-CM elliptic curve
 
-**Prior work and scope.** Dave Goel's 13 December 2026 preprints already claim a more general result. In particular, Theorem 1.1 of [*Abelian Lindemann–Weierstrass, Elliptic Four Exponentials, and Split Semi-Abelian Schanuel Are True*](https://hexagonmath.org/pdf/2612.01642v1#page=3) specializes to the proposed bound below with $A=X=E$, a non-torsion point, and no toric variables. The predicted dimension is $4+2=6$. The second-kind coordinates are discussed on pp. 15–16. See also [*Uniform Subgroup Transfer*](https://hexagonmath.org/pdf/2612.01622v1#page=4), Theorem 1.1 and Proposition 5.4, and [the arbitrary-lattice preprint](https://hexagonmath.org/pdf/2612.01656v1#page=3). We credit Goel for these earlier claims. We have not independently verified his proofs.
+**Prior work and scope.** Dave Goel's 13 December 2026 preprints already claim a more general result. In particular, Theorem 1.1 of [*Abelian Lindemann–Weierstrass, Elliptic Four Exponentials, and Split Semi-Abelian Schanuel Are True*](https://hexagonmath.org/pdf/2612.01642v1#page=3) specializes to the bound in this note with $`A=X=E`$, a non-torsion point, and no toric variables. The predicted dimension is $`4+2=6`$. The second-kind coordinates are discussed on pp. 15–16. See also [*Uniform Subgroup Transfer*](https://hexagonmath.org/pdf/2612.01622v1#page=4), Theorem 1.1 and Proposition 5.4, and [the arbitrary-lattice preprint](https://hexagonmath.org/pdf/2612.01656v1#page=3). We credit Goel for these earlier claims. We have not independently verified his proofs.
 
 This is a **candidate simplification for one point**, with no claim of priority for the result or novelty for the individual techniques. It uses the [OpenAI period estimates](https://github.com/openai/math/blob/main/preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/build/main.tex) as external inputs. The argument and code were developed with AI assistance. The proposed application has not been fully formalized or independently certified.
 
@@ -10,7 +10,7 @@ This is a **candidate simplification for one point**, with no claim of priority 
 - With the full group, the jet estimate uses the whole polynomial space. The dimension count in §§4–6 aims to avoid the moving-subgroup transfer and graph-closure arguments used for the general problem. This does not give a replacement for Goel's general theorem.
 - For an algebraic non-torsion endpoint, §2 uses a separate Kummer argument and the fixed-point period orbit bound. Neither branch treats arbitrary mixed motives.
 
-[Detailed derivation in Chinese](derivation.md) · [Goel's transfer formalization](https://github.com/david44hello/paper_uniform-subgroup-transfer-abelian-elliptic/tree/v2/lean) · [Goel's semi-abelian formalization](https://github.com/david44hello/paper_abelian-lindemann-weierstrass-semi-abelian-schanuel/tree/v2/lean)
+[Detailed derivation](derivation.md) · [Goel's transfer formalization](https://github.com/david44hello/paper_uniform-subgroup-transfer-abelian-elliptic/tree/v2/lean) · [Goel's semi-abelian formalization](https://github.com/david44hello/paper_abelian-lindemann-weierstrass-semi-abelian-schanuel/tree/v2/lean)
 
 ## Lean verification boundary
 

@@ -1,172 +1,285 @@
-# 固定非 CM 椭圆曲线上的一个动点
-> **在先工作**　Dave Goel 的[半阿贝尔预印本定理 1.1](https://hexagonmath.org/pdf/2612.01642v1#page=3)已主张更一般的结论。其[统一子群转移论文](https://hexagonmath.org/pdf/2612.01622v1#page=21)给出了相关平均消失阶论证。本文只提出固定非 CM 曲线单点情形的局部简化，不主张首证。Goel 的证明与本文的推导均未在此得到独立认证。详见[方法比较及 Lean 验证范围](README.md)。
+# Periods of a fixed non-CM elliptic curve and one moving point
 
-**范围。** 只处理定义在代数数域上的固定无复乘椭圆曲线和单个非挠点。下文把 [M，Monodromy and algebraic relations among periods](https://github.com/openai/math/blob/main/preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/build/main.tex) 的定理作为输入，参照 [S，Schanuel's conjecture](https://github.com/openai/math/blob/main/preprints/Schanuels-conjecture-December-11-2026/build/main.tex) 第 4 至 7 节。未重新证明 M，仅部分独立引理完成 Lean 形式化。M 的本地源码 SHA256 为 B0C0509595CF158F7E3B9B899A7C7E4A90856951845668F02911AAA53DEB5BFD。
+**Prior work.** Dave Goel's [Theorem 1.1 on split semi-abelian Schanuel](https://hexagonmath.org/pdf/2612.01642v1#page=3) already claims a more general result. His [uniform subgroup transfer paper](https://hexagonmath.org/pdf/2612.01622v1#page=21) develops the related mean jet-order argument. We propose a local simplification for one point and make no claim of priority. This note is a candidate argument. We have not independently verified Goel's proofs or formalized the entire argument below. See the [Lean verification boundary](README.md#lean-verification-boundary).
 
-### 1. 命题和坐标
+We use [M, *Monodromy and algebraic relations among periods*](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Monodromy-and-algebraic-relations-among-periods-December-11-2026/build/main.tex) as an external input. Sections 4–7 of [S, *Schanuel's conjecture*](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Schanuels-conjecture-December-11-2026/build/main.tex) motivate the approach. References to line numbers in M use the source whose SHA-256 is `B0C0509595CF158F7E3B9B899A7C7E4A90856951845668F02911AAA53DEB5BFD`.
 
-令 $E:y^2=4x^3-g_2x-g_3$ 光滑，$g_i\in\overline{\mathbb Q}$，$\operatorname{End}_{\mathbb C}E=\mathbb Z$。取周期基 $\omega_i$ 及 $\zeta(z+\omega_i)-\zeta(z)=\eta_i$。若 $P=(\wp(u),\wp'(u))$ 非挠，目标为
-$$
-\operatorname{trdeg}_{\overline{\mathbb Q}}\overline{\mathbb Q}
-(\omega_1,\omega_2,\eta_1,\eta_2,u,\zeta(u),\wp(u))\ge6.
-$$
-改用起点 $T=\exp_E(t)$，$t=\omega_1/2$。它是代数二挠点，且奇性与拟周期性给出 $\zeta(t)=\eta_1/2$。在 $E^\circ=E-\{O\}$ 上用正则微分 $dx/y,-x\,dx/y$，避开第二类微分在 O 的极点。这两者给出绝对 de Rham 基（去掉一个点不改变一阶上同调）。以零端点函数提升至相对上同调，再取一个配对路径边界为 1 的边界类。此构造可在仿射曲线的相对 de Rham 映射锥中完成。包含映射在相对一阶同调上也是同构，由两对的正合列得出。
+## 1. Statement and coordinates
 
-在环路和一条从 T 到 P 的路径标记下，同调的 Betti 到 de Rham 比较矩阵为
-$$
-c(P)=\begin{pmatrix}\omega_1&\omega_2&u-t\\
-\eta_1&\eta_2&\zeta(u)-\zeta(t)\\0&0&1\end{pmatrix}.
-$$
-选择提升从 t 到 u 的路径避开格点。第二行来自 $\zeta'=-\wp$。记此类可逆分块矩阵群为 $G=\mathrm{GL}_2\ltimes\mathbb G_a^2$。矩阵的前两行是六个自由坐标，行列式由 Legendre 关系非零。加入 P 的纵坐标仅作代数扩张。因此目标等价于 $x_0=(P,c(P))$ 在 $(E^\circ-\{T\})\times G$ 中的 $\overline{\mathbb Q}$ 代数闭包 W 维数 $r\ge6$。取经过该泛点的光滑开集，$\sigma$ 表示 W 到 G 的投影。
+Let $`E`$ be the smooth curve $`Y^2=4X^3-g_2X-g_3`$ over $`\overline{\mathbb Q}`$ with $`\operatorname{End}_{\mathbb C}(E)=\mathbb Z`$. Choose a period basis $`\omega_1,\omega_2`$ and write $`\eta_i=\zeta(z+\omega_i)-\zeta(z)`$. For $`P=(\wp(u),\wp'(u))`$ of infinite order, the proposed bound is
 
-### 2. 算术群
+```math
+\operatorname{trdeg}_{\overline{\mathbb Q}}
+\overline{\mathbb Q}(\omega_1,\omega_2,\eta_1,\eta_2,u,\zeta(u),\wp(u))\ge 6.
+```
 
-相对同调 V 满足 $0\to H_1(E)\to V\to\mathbb Q\to0$。算术作用在所选标记下落在 G。以下两种底空间上的算术 2 进像都 Zariski 稠密于整个 G。
+Set $`t=\omega_1/2`$ and $`T=\exp_E(t)`$. This is an algebraic point of order two. Oddness and quasi-periodicity give $`\zeta(t)=\eta_1/2`$. Work on $`E^\circ=E\setminus\{O\}`$ to avoid the pole of the second-kind differential at the origin. The forms $`dX/Y`$ and $`-X\,dX/Y`$ are regular there. At a zero of $`Y`$, use $`dX/Y=2\,dY/(12X^2-g_2)`$.
 
-* 若底为数域上的几何整光滑簇 Z，且 $P:Z\to E$ 非常值，几何作用在绝对部分平凡，路径沿闭环移动时增加的环路正是 P 推送的同调类。其像在 $H_1(E,\mathbb Z)$ 中有限指数。事实上可取一条支配 E 的曲线（取泛纤维闭点的闭包再正规化），光滑紧化后到 E 有正次数，转移给出有理同调满射，删有限点仍满射。用有限系数比较并取逆极限得到完整的二维平移代数群。常值 E 的线性部分由 [Serre 开像定理](https://arxiv.org/abs/1403.3813) 稠密于 $\mathrm{GL}_2$，因为几何整性保证算术基本群满射到底域 Galois 群。固定有限 étale 提升后仍然适用。
-* 若 P 代数，扩大数域使 T、P 有理。相对路径的扩张类是 $P-T$ 的 Kummer 类，沿 $[2^m]$ 提升从零到 $P-T$ 的路径即可识别。若线性表示核上的平移为零，类便来自线性像作用在 $V_2E$ 上的一阶群上同调。开像包含非平凡中心标量 s，比较 cocycle 在 sg 和 gs 的值，得 $(s-1)b(g)=(g-1)b(s)$，故有理类为零。这与 Mordell–Weil 有限生成及 Kummer 注入矛盾，因 $P-T$ 非挠。非零平移的闭包在线性像下稳定，标准表示不可约，故得到全部平移。
+For the relative de Rham complex of the pair with divisor $`\{T,P\}`$, pair a class $`(\alpha,f)`$ with a path $`\gamma`$ from $`T`$ to $`P`$ by
 
-代数 P 的情形现在由 M 的 Period orbit bound 直接得出，取相对上同调，其逆比较矩阵是上述矩阵的转置，群维数为 6。以下只处理 P 非代数。
+```math
+\int_\gamma\alpha-f(P)+f(T).
+```
 
-### 3. 使多项式空间成为几何系统
+This kills exact pairs $`(dg,g|_{\{T,P\}})`$. Lift the two forms with zero endpoint functions and add the class $`(0,f)`$ with $`f(T)=1`$ and $`f(P)=0`$. Removing one point from a compact connected Riemann surface preserves first homology. The long exact sequences of the two pairs give the corresponding relative isomorphism. Choose two loops and a path lifting from $`t`$ to $`u`$ that avoids lattice points. With homology vectors written as columns, the Betti-to-de Rham comparison is
 
-令 $H=H_1(E)$。取
-$$
-A_d=\operatorname{Sym}^d(H^\vee\oplus H^\vee\oplus V^\vee),\qquad
-q=\binom{d+6}{6}.
-$$
-三份变量依次在分块矩阵的第一、第二、第三列取值。最后一列底坐标为 1，故齐次化给出到六变量次数至多 d 的多项式空间的同构。作用为 $\rho(g)Q(X)=Q(g^{-1}X)$。这是绝对及相对一阶上同调直和的对称幂，满足 M §8.1 的兼容呈现条件，具体由张量幂取对称商，使用单项式整格。其权和 Hodge 指标绝对值至多 $2d$，Hodge 指标非负。取固定整行 $e(Q)=Q(1_G)$。由第 2 节的稠密性，e 的算术轨道在对偶上张满，因为消失在该轨道上的多项式消失在 G，而 G 是六维仿射空间的稠密开集。这里没有对 d 一致的整指数结论，后面在 §5A 直接计算。
+```math
+c(P)=
+\begin{pmatrix}
+\omega_1 & \omega_2 & u-t \\
+\eta_1 & \eta_2 & \zeta(u)-\zeta(t) \\
+0 & 0 & 1
+\end{pmatrix}.
+```
 
-### 4. 横截过滤
+The second row uses $`\zeta'=-\wp`$. The Legendre relation makes the upper left block invertible, so the three classes form a basis.
 
-固定正整数 d,n。在 W 上以代数行 $\lambda_w(Q)=Q(\sigma(w))$ 定义降过滤。$F^j_p$ 由在 p 的局部水平延拓与 $\lambda_w$ 配对后消失至至少 j 阶的向量组成，$1\le j\le n$。非正层为全空间，超过 n 为零。它是代数过滤，因为由行及其至 j−1 阶的对偶协变导数的核定义。固定 d,n 后在泛点附近缩小代数开集，使所有核等秩。微分这些核方程得到 $\nabla F^j\subseteq F^{j-1}\otimes\Omega^1$。无需辅助多项式来保证满射，只用秩上界
-$$
+Let $`G=\mathrm{GL}_2\ltimes\mathbb G_a^2`$ consist of matrices with this block shape. Its first two rows give six coordinates on an open subset of affine space. Let $`W`$ be a smooth open neighborhood of $`x_0=(P,c(P))`$ in its Zariski closure over $`\overline{\mathbb Q}`$ inside $`(E^\circ\setminus\{T\})\times G`$. Write $`\sigma`$ for the projection to $`G`$. Since $`Y(P)`$ is algebraic over the field generated by $`X(P)`$ and the curve coefficients, the desired bound is equivalent to $`r=\dim W\ge6`$.
+
+## 2. Arithmetic monodromy
+
+Relative homology $`V`$ fits into
+
+```math
+0\longrightarrow H_1(E,\mathbb Q)\longrightarrow V
+\longrightarrow\mathbb Q\longrightarrow0.
+```
+
+The boundary generator is $`[P]-[T]`$. In the chosen marking the dyadic action takes values in $`G`$.
+
+**Moving endpoint.** Suppose the base is a geometrically integral smooth variety over a number field and $`P`$ gives a nonconstant map to $`E`$. Geometric monodromy fixes absolute homology. Moving the endpoint around a loop adds the image of that loop to the path class. These images have finite index in $`H_1(E,\mathbb Z)`$. Indeed, take the closure of a closed point of the generic fiber and normalize to obtain a curve dominating $`E`$. The map from its smooth compactification has positive degree, so transfer gives surjectivity on rational first homology. Removing finitely many points preserves surjectivity. Finite-coefficient comparison and the inverse limit now give a Zariski-dense translation subgroup. The linear projection is dense in $`\mathrm{GL}_2`$ by [Serre's open image theorem](https://arxiv.org/abs/1403.3813), since the arithmetic fundamental group surjects onto the Galois group of the constant field.
+
+**Algebraic endpoint.** Enlarge the number field so that both endpoints are rational. The extension class is the Kummer class of $`P-T`$, as seen by translating the path and lifting through multiplication by $`2^m`$. If translations vanished on the kernel of the linear action, the cocycle would descend to the linear image. This open image contains a central scalar $`s\ne1`$. Comparing the cocycle on $`sg`$ and $`gs`$ gives
+
+```math
+(s-1)b(g)=(g-1)b(s).
+```
+
+Dividing by $`s-1`$ makes the rational class a coboundary. This contradicts the Kummer injection and Mordell–Weil finite generation because $`P-T`$ has infinite order. The Zariski closure of the nonzero translation subgroup is stable under the linear image. Irreducibility of the standard representation gives the full translation group.
+
+For algebraic $`P`$, apply the period orbit bound in M (lines 3210–3223) to relative cohomology. Its comparison is $`c^{-t}`$, so its inverse is $`c^t`$. The connected group has dimension six. This settles that case conditional on the cited inputs. The remaining sections assume $`P`$ is transcendental.
+
+## 3. The polynomial representation
+
+Put $`H=H_1(E,\mathbb Q)`$ and take
+
+```math
+A_d=\operatorname{Sym}^d(H^\vee\oplus H^\vee\oplus V^\vee),
+\qquad q=\binom{d+6}{6}.
+```
+
+Evaluate the three sets of variables on the first, second and third columns, respectively. Setting the last coordinate to one identifies homogeneous polynomials of degree $`d`$ in seven variables with polynomials of degree at most $`d`$ in six variables. The action is $`\rho(g)Q(X)=Q(g^{-1}X)`$.
+
+This is a symmetric quotient of tensor powers of absolute and relative cohomology. Permutations are compatible in the Betti, de Rham and dyadic realizations, as required in M §8.1. Use the integral monomial lattice. The weights and Hodge indices are nonnegative and bounded by $`2d`$. The fixed integral row $`e(Q)=Q(1_G)`$ has orbit spanning the rationalized dyadic dual. A polynomial annihilated by the orbit vanishes on a dense subset of $`G`$, hence on affine six-space. Section 5A supplies the stronger integral estimate.
+
+## 4. A transverse filtration by jets
+
+Fix positive integers $`d,n`$. In de Rham coordinates let $`\lambda_w(Q)=Q(\sigma(w))`$. For $`1\le j\le n`$, let $`F^j_p`$ consist of vectors whose local horizontal extensions, paired with $`\lambda_w`$, vanish to order at least $`j`$ at $`p`$. Use the whole space for $`j\le0`$ and zero for $`j>n`$.
+
+The equations are the kernels of the dual covariant derivatives of the row through order $`j-1`$. They are algebraic. Shrink to a common constant-rank open set for these finitely many maps. Differentiating the equations for a section of $`F^j`$ against rows of order below $`j-1`$ gives
+
+```math
+\nabla F^j\subseteq F^{j-1}\otimes\Omega^1_W.
+```
+
+The scalar jets have at most the following dimension, whether or not the jet map is onto.
+
+```math
 \operatorname{codim} F^j_p\le\binom{r+j-1}{r}.
-$$
-在局部 Betti 标记下水平常向量 Q 的配对为 $Q(c(P(w))^{-1}\sigma(w))$，故在 $x_0$ 处 $F^1$ 被 e 消去。注意这只在中心自动成立。
+```
 
-### 5A. 直接计算动点的整轨道指数
+In the local Betti marking a horizontal vector $`Q`$ pairs to $`Q(c(P(w))^{-1}\sigma(w))`$. At the center the matrix inside this expression is the identity. Thus $`e`$ kills the first positive step there. This needs a separate argument at the receiving points.
 
-这里给出独立于 M 定理 6.1 的证明。M 的 Approximation by one Galois orbit（源码标签 prop:packets）和 §4.2 的次数控制至关重要。仅知道某个分支上 P 非常值，并不足以给出下面的定量结论。
+## 5A. An integral orbit bound for one moving point
 
-**函数域的次数。** 固定数域 $F_0$，使 E、T 及绝对和相对同调系统在其上有定义。令 $X=x(P)$。逼近时以 X 为首坐标，记所选代数独立坐标为 $(X,A_2,\dots,A_h)$。记完成所有固定提升后的几何整分支的函数域为 $K_k$，其常数域为 $F_k\supset F_0$。按照 M 的逼近定理，$[F_k:F_0]$ 以及 $[K_k:F_k(X,A_2,\dots,A_h)]$ 均为 $k^{o(1)}$。固定覆盖可能依赖 d,n，但它们在令 k 趋于无穷时已固定。由于实际的点 P 在 $K_k$ 上有定义，其纵坐标满足椭圆方程，存在子域
-$$
-L=F_0(E)(A_2,\dots,A_h)\subset K_k,\qquad [K_k:L]\le k^{o(1)}.
-$$
-这里 $F_0(E)$ 的泛点映为 P。X 超越保证此映射为单射，其他坐标在 $F_0(E)$ 上仍代数独立。$h=1$ 时不加变量。
+This section proposes an alternative to Theorem 6.1 of M in the single-point case. The key input is the degree control in *Approximation by one Galois orbit* and M §4.2. Nonconstancy alone would give no quantitative estimate.
 
-**泛点的算术像。** 在 L 上考察从 T 到泛点的相对路径。模 $2^m$ 的路径类（边界为 1）是 $E[2^m]$ 的挠集。将路径先平移起点到 O，再沿 $[2^m]$ 提升，终点给出 $[2^m]^{-1}(P-T)$ 中的元素。这个对应在几何纤维上与环路相加相容，环路模 $2^m$ 通过格点除以 $2^m$ 与 $E[2^m]$ 同构。其算术相容性也可由 étale 路径对有限 étale 覆盖纤维的作用得到，因为覆盖和起始提升 O 都定义在底域上。
+### Function fields on the approximating sheets
 
-在代数闭常数域上，该覆盖为平移与乘法映射的复合，源曲线几何整，次数 $2^{2m}$，甲板变换为全部 $E[2^m]$。纯超越扩张不改变该有限 Galois 群。因此几何像在每一层包含全部平移。紧性给出逆极限上的全部 $\mathbb Z_2^2$。另一方面，L 在常数域上正则，线性投影为 $F_0$ 上的 Tate 模像，由 Serre 开像定理为有限指数。故泛点像在
-$$
-\mathcal G=\mathrm{GL}_2(\mathbb Z_2)\ltimes\mathbb Z_2^2
-$$
-中指数为某个固定整数 $I_0$。由于同一线性部分的任一提升都能乘以任意平移，这里不需要选择算术分裂。
+Fix a number field $`F_0`$ over which the curve, the starting point and the cohomology systems are defined. Prescribe the transcendental coordinate $`X=X(P)`$ first in the approximation. Let $`(X,A_2,\ldots,A_h)`$ be the chosen independent coordinates. Write $`K_k`$ for the function field of the geometrically integral component after the fixed lifts and $`F_k`$ for its constant field containing $`F_0`$. The approximation bounds give
 
-**限制到逼近分支。** 限制到 $K_k$ 后的像 $\Gamma_k$ 满足
-$$
+```math
+[F_k:F_0]\le k^{o(1)},\qquad
+[K_k:F_k(X,A_2,\ldots,A_h)]\le k^{o(1)}.
+```
+
+Here a positive sequence bounded by $`k^{o(1)}`$ is eventually at most $`k^\epsilon`$ for every fixed $`\epsilon>0`$. The fixed covers can depend on $`d,n`$. Both are fixed as $`k`$ tends to infinity.
+
+The point is defined over $`K_k`$. Its transcendental first coordinate and the elliptic equation embed $`F_0(E)`$ into that field. The other coordinates remain algebraically independent over this algebraic extension of $`F_0(X)`$. Hence
+
+```math
+L=F_0(E)(A_2,\ldots,A_h)\subset K_k,\qquad [K_k:L]\le k^{o(1)}.
+```
+
+For $`h=1`$ there are no extra variables.
+
+### The generic arithmetic image
+
+Over $`L`$, the relative path classes modulo $`2^m`$ with boundary one form a torsor under $`E[2^m]`$. Translate the starting point to the origin and lift the path through multiplication by $`2^m`$. Its endpoint is a division point of $`P-T`$. Adding loops corresponds to adding torsion points. This description is Galois equivariant by the action of étale paths on the fibers of the finite étale cover with the chosen starting lift.
+
+Over algebraically closed constants the translated multiplication cover has geometrically integral source, degree $`2^{2m}`$ and deck group $`E[2^m]`$. Adding independent variables preserves this finite Galois group. Thus at the generic point the geometric image contains all translations at each finite level. Compactness gives the full translation lattice in the inverse limit.
+
+The extension of the constant field is regular, so the linear projection is the Tate module image over $`F_0`$. By Serre's theorem the generic image has finite index $`I_0`$ in
+
+```math
+\mathcal G=\mathrm{GL}_2(\mathbb Z_2)\ltimes\mathbb Z_2^2.
+```
+
+Every lift of a given linear part can be multiplied by all translations. This argument requires no choice of arithmetic splitting. Restriction to $`K_k`$ gives
+
+```math
 I_k=[\mathcal G:\Gamma_k]\le I_0[K_k:L]\le k^{o(1)}.
-$$
-绝对 Galois 群到正规整分支的算术基本群满射，故可用函数域计算像。对称幂系统使用该像在表示下的像。更换保持边界生成元的整标记只作 $\mathcal G$ 内的共轭。
+```
 
-**指数到同余深度。** 记 $U_j$ 为模 $2^j$ 等于单位元的仿射矩阵。令 $s=\lfloor\log_2 I_k\rfloor$。对任意 $g\in U_2$，其生成的闭循环群是 pro-2 群，与 $\Gamma_k$ 的交指数为至多 $I_k$ 的 2 的幂。因此 $g^{2^s}\in\Gamma_k$，不要求 $\Gamma_k$ 正规。对 $j\ge2$，平方映射把 $U_j$ 满射到 $U_{j+1}$。确实，给定末行为零的整矩阵 B，求
-$$
-(1+2^j A)^2=1+2^{j+1}B
-$$
-等价于 $A=B-2^{j-1}A^2$，右侧在末行为零的整矩阵空间上严格压缩。于是 $U_{2+s}\subset\Gamma_k$。写 $m_k=2+s=o(\log k)$。
+The absolute Galois group of the function field surjects onto the arithmetic fundamental group of the normal integral component. Changing an integral marking that preserves the boundary generator conjugates the image inside $`\mathcal G`$. On this component we use the finite-index bound, without assuming that all integral translations survive restriction.
 
-**同余深度到轨道整格。** 在六个自由坐标中令 $\mathbf e$ 为单位矩阵的坐标。对每个多重指标 $\nu\in\mathbb N^6$，$|\nu|\le d$，取点 $\mathbf e+2^{m_k}\nu$。这些都是 $\Gamma_k$ 中的矩阵，因取逆仍属于该群，故这些点的评价行都在 e 的轨道内。在整多项式格中改用基
-$$
-N_\mu(X)=\prod_{i=1}^6\prod_{j=0}^{\mu_i-1}(X_i-\mathbf e_i-2^{m_k}j),\qquad |\mu|\le d.
-$$
-按总次数排序，换基为整单位三角矩阵。评价矩阵也是三角矩阵，因为非零要求 $\nu_i\ge\mu_i$ 对所有 i 成立。其对角元为 $2^{m_k|\mu|}\prod_i\mu_i!$。于是
-$$
-v_2([\Lambda_d^\vee:\langle e\Gamma_k\rangle_{\mathbb Z_2}])
-\le m_k\sum_{|\mu|\le d}|\mu|+\sum_{|\mu|\le d}\sum_i v_2(\mu_i!)
-=o(\log k)
-$$
-其中 $\Lambda_d^\vee$ 表示对偶格的 2 进完备化。最后一步只对固定 d 断言，恰好足够。取指数得到 M 命题 7.1 所需的 $k^{o(1)}$。此处 $m_k$ 是同余深度，与下文标记覆盖的深度 m 不同。
+### Congruence depth
 
-### 5B. 横截过滤、共轭点与常数
+Let $`U_j`$ be the kernel of reduction modulo $`2^j`$ in $`\mathcal G`$ and put $`s=\lfloor\log_2 I_k\rfloor`$. For $`g\in U_2`$, its closed cyclic subgroup is pro-2. The index of its intersection with $`\Gamma_k`$ is a power of two at most $`I_k`$. Hence $`g^{2^s}\in\Gamma_k`$, even if $`\Gamma_k`$ is not normal.
 
-以下核查使用 M 的原文版本（文首给出文件摘要）。行号按该版本 build/main.tex 计算，其他版本请按标签检索。
+For $`j\ge2`$ the square map takes $`U_j`$ onto $`U_{j+1}`$. Indeed, for an integral matrix $`B`$ with last row zero, solve
 
-**第一步，确定量词。** 固定 W、中心点、坐标 X 及 M §4 的逼近序列。由 §4.2 引理 lem:Nreturns 的前置构造选定 $\alpha_0<1$。再一次性固定
-$$
-\alpha_0<\alpha<1,\quad
-\max(7/10,(1+\alpha)/2)<\beta_-<\beta_+<1.
-$$
-此后才选任意两个正整数 d,n。M 定理 thm:availability（第 2581–2657 行附近）允许对这对整数作固定的开集缩小、有限 étale 提升及底域扩大。所有变化都在取该次算术像之前完成。因为中心点在 W 上为代数泛点，任何含泛点的代数开集（定义于代数数域）都含该中心点。选定中心的一条局部提升后，充分靠近中心的整张片及连接路径都可在同一个局部图内提升。M §4.2 第 1781–1829 行说明这种固定操作不改变所需指数范围。
+```math
+(I+2^j A)^2=I+2^{j+1}B,\qquad A=B-2^{j-1}A^2.
+```
 
-**第二步，检查几何系统。** 绝对部分是常值曲线的一阶上同调，相对部分来自光滑族 $E^\circ\times W$ 及两个互不相交的截面 T 和 P 的并。这是相对光滑除子。边界商在同调中是由 $[P]-[T]$ 固定标记的常值秩一格。两份绝对上同调和一份相对上同调的直和取第 d 对称幂，用张量幂的商实现，对称商格有整单项式基，不用除以 $d!$。由相对上同调正合列，基本系统的权为 0 或 1，Hodge 指标为 0 或 1。因此可保守地使用 $a=2d$。M 命题 prop:P34mean 取 $U=Q=A_d$ 和链 $0\subset A_d$。该链的混合 Hodge 子结构、稳定性、低高度条件自动满足。第 4 节的额外过滤只需在 de Rham 侧代数且满足横截性，无须为算术不变过滤。
+The right side of the fixed-point equation is a strict contraction on the complete space of integral matrices with last row zero. Iteration gives $`U_{m_k}\subseteq\Gamma_k`$ with $`m_k=2+s=o(\log k)`$.
 
-**第三步，同一条评价行。** 在中心附近固定单连通解析图及 Betti 水平标记。让 $B^j(p)$ 表示第 4 节过滤在此标记下的第 j 层，记
-$$
-\Phi(p)=c(P(p))^{-1}\sigma(p),\qquad e(Q)=Q(1_G).
-$$
-原过滤的第一层为 $\ker[Q\mapsto Q(\Phi(p))]$。只有在中心才自动有 $\Phi(x_0)=1_G$。不能直接断言原过滤在所有接收点被 e 消去。
+### The Newton grid
 
-固定 d,n 后，旗标映射在中心附近全纯，因为代数核已等秩且比较矩阵局部全纯。取较小邻域，旗标图内导数有界。故在所有接收点 p 上一致有
-$$
-\mathrm{dist}(B^\bullet(p),B^\bullet(x_0))
-\le C_{d,n}\|p-x_0\|=o(e^{-Ck})\qquad(\forall C>0).
-$$
-M 命题 7.1 前的第二项（第 2997–3015 行附近）允许在取子商前作此精度的替换。因此只在该步骤令 $B'^j(p)=B^j(x_0)$。使用中心旗标的固定适配基即可，基及逆矩阵的界均与 k 无关。现在 $e(B'^1(p))=0$ 在所有接收点严格成立。e 在固定整基中的坐标为零或一，在固定权适配整基中仍有界。并未将中心的复旗标当作定义在代数数域上的过滤，定理 5.5 的输入仍是原代数过滤。
+Write $`\mathbf e`$ for the six free coordinates of the identity matrix and $`h_k=2^{m_k}`$. For each $`\nu\in\mathbb N^6`$ of total degree at most $`d`$, take the matrix $`g_\nu`$ with free coordinates $`\mathbf e+h_k\nu`$. Its linear block reduces to the identity modulo two, so it is invertible. The full matrix belongs to $`U_{m_k}`$. Its evaluation row is $`e\rho(g_\nu^{-1})`$.
 
-**第四步，区分标记。** 解析图内的 Betti 标记用来比较旗标。有限 étale 标记用来指定算术运输。按 §5A，轨道模在对偶格中满秩且指数 $k^{o(1)}$。在这个模自身模 2 的商中选 q 条轨道行作基，依 Nakayama 引理可得轨道模的一组基 $e_i=e g_i$。不能把这里的商误认为整个对偶格模 2 的商。
+Use the integral polynomials
 
-令 $m=\lfloor\epsilon\log_2 k\rfloor$，$0<\epsilon q^2<\alpha-\alpha_0$。记录模 $2^m$ 的基所给的连通覆盖次数至多 $2^{mq^2}$。M 引理 4.2 对同一个闭点给出原标记和各平移标记的嵌入包，最小质量 $\delta$ 满足
-$$
-(1+h+\log k)/\delta\le 2^{mq^2} k^{\alpha_0}\le k^\alpha.
-$$
-各包投影都在同一张细片上。运输到第 i 包时，在所记录的精度内，源行 $e_i$ 变为 $e_i g_i^{-1}=e$。消去条件只加在接收处的 e 上。原文第 3046–3167 行将宽带拆为有限个不超过 m 位的子带，对所有行一次应用比较定理。它既不要求中心旗标在 Galois 作用下不变，也不要求所有 $e_i$ 在中心消去第一层。后一要求与满秩一般不相容。
+```math
+N_\mu(X)=\prod_{i=1}^{6}\prod_{j=0}^{\mu_i-1}
+(X_i-\mathbf e_i-h_k j).
+```
 
-**第五步，常数。** M 定理 thm:flagstates 给出活跃长度的下界 $\eta_0(\beta_+)>0$，独立于固定范围和网格。M 命题 7.1 的结论给出选中点序列的上极限上界。替换后每个点的层维数完全相同，故对每个 d,n 都有
-$$
-\frac{1}{q}\sum_{j=1}^n\dim B^j(x_0)
-\le\frac{3-\eta_0}{2\eta_0}\,2d=C_0d.
-$$
-允许随 d,n 变化的是所需 k 的阈值、标记深度系数、局部解析界、固定提升和比较时的有限测试列表。$C_0=(3-\eta_0)/\eta_0$ 不随 d,n 变化。整个推导没有使用椭圆函数在无穷远的增长阶。
+The leading monomial is $`X^\mu`$, and every other term has lower total degree. Ordering by total degree gives an integral unitriangular change of basis. The evaluation matrix $`D`$ satisfies
 
-### 6. 维数结论与局部秩加强版
+```math
+D_{\nu\mu}=N_\mu(g_\nu)
+=h_k^{|\mu|}\prod_{i=1}^{6}\mu_i!\binom{\nu_i}{\mu_i}.
+```
 
-主结论只需第 4 节的余维上界。若 $r\le5$，将该上界逐层求和，直接得到下文的二项式不等式，与第 5B 节矛盾。下文额外证明局部秩的断言。
-本节仍在非代数 P 的情形。令 $s=\operatorname{rank}d\Phi_{x_0}$。使用第 1 节的行列约定，写
-$$
-\Theta=dc\,c^{-1}=
-\begin{pmatrix}0&0&dX/Y\\0&0&-X\,dX/Y\\0&0&0\end{pmatrix},
-\qquad d\Phi=c^{-1}(d\sigma-\Theta\sigma).
-$$
-此处 $Y=\wp'(u)$，矩阵前两列的真周期为常数。公式中 $d\sigma-\Theta\sigma$ 是定义在代数数域上的代数一形式矩阵。中心是 W 的代数泛点，故秩 s 为泛秩，且在中心的一个邻域恒定。这里用的是比较矩阵的对数导数的代数性，不能只凭解析映射在一点的秩推断常秩。
+It is lower triangular because a nonzero entry requires $`\nu_i\ge\mu_i`$ for every $`i`$. Let $`\Lambda_d^\vee`$ denote the completed dual lattice and $`L_k`$ the span of the full orbit over $`\mathbb Z_2`$. The grid lattice has generator matrix $`D^t`$ in column coordinates and is contained in $`L_k`$. Smith normal form gives
 
-由全纯常秩定理，所有 $Q\circ\Phi$ 在中心附近都只依赖 s 个局部坐标。故其次数小于 j 的 Taylor 展开空间维数至多 $\binom{s+j-1}{s}$。该空间的核正是 $B^j(x_0)$。若 $s\le5$，逐层求和得
-$$
+```math
+\begin{aligned}
+v_2([\Lambda_d^\vee:L_k])
+&\le v_2(\det D)\\
+&=m_k\sum_{|\mu|\le d}|\mu|
+ +\sum_{|\mu|\le d}\sum_{i=1}^6 v_2(\mu_i!)\\
+&\le (m_k+1)d\binom{d+6}{6}.
+\end{aligned}
+```
+
+For fixed $`d`$ this is $`o(\log k)`$, so the index is at most $`k^{o(1)}`$. The marking depth in §5B is a separate parameter.
+
+## 5B. Applying the mean order bound
+
+### Order of choices
+
+First fix $`W`$, the center, the coordinate $`X`$ and the approximation sequence of M §4. Choose $`\alpha_0`$ from the construction preceding Lemma 4.2. Fix the following exponents once.
+
+```math
+\alpha_0<\alpha<1,\qquad
+\max\left(\frac7{10},\frac{1+\alpha}{2}\right)<\beta_-<\beta_+<1.
+```
+
+Only now choose $`d,n`$. Apply the fixed spreading of M Theorem 5.5 (lines 2581–2657) before forming the arithmetic image. The center is generic over the algebraic numbers and lies in every required nonempty algebraic open set. After choosing a local lift of the center, both sheets and the joining path eventually lift in the same chart. M §4.2 (lines 1781–1829) controls the resulting degree and height costs.
+
+### The system and the two bases
+
+The relative system comes from the smooth family $`E^\circ\times W`$ with the disjoint sections $`T`$ and $`P`$. Their union is a smooth, possibly disconnected divisor. The absolute system is constant. The symmetric quotient in §3 uses the monomial lattice with no division by $`d!`$.
+
+In M Proposition 7.1 take the chain $`0\subset A_d`$ and the whole space as the quotient. Its stability and sub-mixed-Hodge-structure requirements are automatic. The bound on weights and Hodge indices can be taken to be $`a=2d`$. The range of flag indices may grow to $`N\ge\max(n,2d)`$. The parameter in the mean bound remains $`a`$.
+
+Intersect the fixed rational weight spaces with the Betti lattice. The resulting nested saturated sublattices admit a common adapted integral basis, fixed for each $`d`$. The row $`e`$ has fixed coordinates in that basis. The complex frame adapted to the replacement flag below is a separate choice.
+
+### The evaluation row at all receiving points
+
+Use a horizontal Betti marking in a simply connected chart. Write $`B^j(p)`$ for the original filtration in this marking and put $`\Phi(p)=c(P(p))^{-1}\sigma(p)`$. The original first step is the kernel of evaluation at $`\Phi(p)`$. We only know $`\Phi(x_0)=1_G`$ at the center.
+
+For fixed $`d,n`$ the flag varies holomorphically near the center. On a smaller chart its derivative is bounded. Uniformly on the fine sheet, for every fixed $`C>0`$,
+
+```math
+\operatorname{dist}(B^\bullet(p),B^\bullet(x_0))
+\le C_{d,n}\lVert p-x_0\rVert=o(e^{-Ck}).
+```
+
+M lines 3003–3014 allow replacement before taking the subquotient. At that step set $`B'^j(p)=B^j(x_0)`$. A single fixed complex frame adapts to this flag and the trivial chain. Its matrix and inverse are bounded in fixed coordinates. Even a fixed polynomial loss in moving coordinates fits the allowed exponential bound for $`0<\gamma<\beta_-`$. The original algebraic transverse filtration remains the input to Theorem 5.5.
+
+Now $`e`$ kills the first positive step at every receiving point. Alternatively, following S lines 1607–1615, use $`J(p)=\rho(\sigma(p))^{-1}F_{\mathrm{dR}}(p)`$. This agrees with the original Betti flag at the center and has the same local error estimate. For $`Q\in J^1(p)`$ one has $`\lambda_p(\rho(\sigma(p))Q)=Q(1_G)=0`$.
+
+### Arithmetic transport
+
+By §5A the orbit module has rank $`q`$ and index at most $`k^{o(1)}`$. Choose translates $`e_i=e g_i`$ forming a basis modulo twice the orbit module itself. Nakayama's lemma lifts this to a basis of the orbit module. Reduction inside the ambient dual lattice could lose rank.
+
+Set $`m=\lfloor\epsilon\log_2 k\rfloor`$ with $`0<\epsilon q^2<\alpha-\alpha_0`$. Marking a basis modulo $`2^m`$ gives a connected cover of degree at most $`2^{mq^2}`$. M Lemma 4.2 supplies packets of embeddings of one closed point for the original marking and its translates. For the minimum packet mass $`\delta`$ and height $`h`$,
+
+```math
+\frac{1+h+\log k}{\delta}
+\le 2^{mq^2}k^{\alpha_0}\le k^\alpha.
+```
+
+All packets project to the same fine sheet. At the recorded precision, transport to packet $`i`$ sends the source row to $`e_i g_i^{-1}=e`$. Only the receiving row must kill the first step. M lines 3046–3167 split the bands into pieces of at most $`m`$ digits and compare all rows together. This requires neither arithmetic invariance of the center flag nor a uniform Archimedean height bound on the translated rows.
+
+### Uniformity
+
+Theorem 5.2 of M gives a lower bound $`\eta_0(\beta_+)>0`$ independent of the fixed ranges and grids. Since all replacement flags have the same step dimensions, the upper limit in Proposition 7.1 bounds the center itself. The filtration is full for nonpositive indices and zero above $`n`$, so telescoping gives
+
+```math
+h(B')=\sum_{j=0}^n j\dim\operatorname{gr}^j B'
+=\sum_{j=1}^n\dim B'^j.
+```
+
+Consequently the proposed application gives
+
+```math
+\frac1q\sum_{j=1}^n\dim B^j(x_0)
+\le C_0d,\qquad C_0=\frac{3-\eta_0}{\eta_0}.
+```
+
+The threshold for $`k`$, marking coefficient, analytic bounds, fixed lift and finite tests may depend on $`d,n`$. The constant $`C_0`$ does not. We take the limit separately for each fixed pair.
+
+## 6. Dimension and the stronger local rank claim
+
+Suppose $`r\le5`$. Summing the codimension bound in §4 gives
+
+```math
 \frac1q\sum_{j=1}^n\dim B^j(x_0)
 \ge n-\frac{\binom{n+5}{6}}{\binom{d+6}{6}}.
-$$
-取固定整数 $L>C_0$ 和 $n=Ld$，分式至多 $L^6$。取 $d>L^6/(L-C_0)$ 即矛盾。因 G 维数为六，得 $s=6$，从而 $r\ge6$。并且当 $r=6$ 时，$\Phi$ 在中心局部可逆，真实比较矩阵图与 W 在中心局部孤立相交。
+```
 
-### 7. 可检验的特殊值推论与边界
+Choose an integer $`L>C_0`$ and put $`n=Ld`$. The ratio is at most $`L^6`$ by comparing the six factors. Any integer $`d>L^6/(L-C_0)`$ contradicts §5B. Thus $`r\ge6`$, conditional on the inputs and their application above.
 
-令 $F=\overline{\mathbb Q}(\omega_1,\omega_2,\eta_1,\eta_2)$。由 M 对非 CM 曲线的周期结论，四个生成元代数独立。若上述论证成立，则对每个非零代数数 u，$\wp(u),\zeta(u)$ 在 F 上代数独立。因为挠点要求 u 为两个周期的有理线性组合，已被周期独立性排除，而 u 本身不增加超越次数。同理，对 $u=\omega_1^2$ 也得到这两个值在 F 上代数独立。
+For the stronger statement let $`s=\operatorname{rank}d\Phi_{x_0}`$. The first two columns of the true comparison matrix are constant. In the convention of §1,
 
-若 u 为半周期，点是挠点，以上论证不适用，代数点部分的 Kummer 类此时在有理化后为零。若 E 有 CM，线性部分不再有本文使用的开像。这两项都是真正的限制。多个动点时，单个指定坐标不保证其余点在各分支上保持独立。
+```math
+\Theta=dc\,c^{-1}=
+\begin{pmatrix}
+0 & 0 & dX/Y\\
+0 & 0 & -X\,dX/Y\\
+0 & 0 & 0
+\end{pmatrix},
+\qquad
+d\Phi=c^{-1}(d\sigma-\Theta\sigma).
+```
 
-本文是一项依赖 M 所列结果、Serre 开像定理及标准比较定理的候选推论。未独立重证 M，未获第三方审查，也未把几何及算术输入接入 Lean。第 6 节不再需要从局部子群解析芽推出全局微分关系。
+The matrix $`d\sigma-\Theta\sigma`$ consists of algebraic one-forms over the algebraic numbers. Since $`x_0`$ is generic on $`W`$, its rank there is the generic rank, constant on a neighborhood. Left multiplication by the invertible comparison matrix preserves this rank.
 
-### 8. 归属和审查补记
+By the holomorphic constant rank theorem each $`Q\circ\Phi`$ locally depends on only $`s`$ coordinates. Its jets of order below $`j`$ therefore span a space of dimension at most $`\binom{s+j-1}{s}`$. Repeating the dimension count excludes $`s\le5`$. Thus $`s=6`$. When $`r=6`$, the inverse function theorem gives a locally isolated intersection of $`W`$ with the true comparison graph.
 
-**原论文输入。** M 的 prop:packets、lem:Nreturns、thm:availability、thm:flagstates、prop:P34mean 和固定点的周期轨道界均按原文引用。prop:P34mean 就是命题 7.1。S 提供一般证明策略。Serre 开像、Kummer 理论和常秩定理属于既有数学。下文的“本文”只表示这里承担论证责任，不主张首创。
+## 7. Conditional consequences and limits
 
-**本文的整格核对。** 令 $R=\mathbb Z_2$。在三列的七个坐标中把末坐标记为 Z。对称商的基为 $X^\mu Z^{d-|\mu|}$。令 $Z=1$ 是到总次数至多 d 的多项式格的整同构，逆为逐项齐次化。Newton 多项式的首项恰为 $X^\mu$，余项总次数严格较小，故任意同次数排序都给单位三角换基。这里使用对称商，并未使用含阶乘分母的平均投影。
+Let $`F=\overline{\mathbb Q}(\omega_1,\omega_2,\eta_1,\eta_2)`$. The non-CM period result of M gives algebraic independence of these four generators. For each nonzero algebraic $`u`$, the proposed bound would make $`\wp(u)`$ and $`\zeta(u)`$ algebraically independent over $`F`$. Indeed, a torsion endpoint would force $`u`$ to be a rational linear combination of the periods, contradicting independence. The same reasoning applies to $`u=\omega_1^2`$, which also belongs to $`F`$.
 
-格点表示矩阵 $g_\nu$，其线性块为 $I_2+2^{m_k}A_\nu$，平移为 $2^{m_k}b_\nu$。行列式模 2 为 1，故可逆。属于同余子群的是完整矩阵，单独的增量不属于该群。按第 3 节约定，$e\rho(g_\nu^{-1})$ 正是该点的评价行。若 $D_{\nu\mu}=N_\mu(g_\nu)$，以列表示对偶坐标时生成矩阵为 $D^t$。由离散赋值环上的 Smith 标准形，所选行生成格的指数为 $2^{v_2(\det D)}$。它包含于全轨道格，因此全轨道格的指数整除该指数。Newton.lean 验证的是数值行列式与增长界，尚未验证此格同构和整除步骤。
+A half-period gives a torsion endpoint and the rational Kummer class vanishes. Complex multiplication changes the linear image. With several moving points, prescribing one coordinate need not preserve independence of the other endpoints on every sheet. The argument makes no claim for those cases or for general mixed motives.
 
-**本文的两种基。** M 源码第 3003–3014 行中，替换后的旗标要求与链同时有界适配。原输入的代数性和横截性仍由第 4 节提供，此处没有再要求替换后的旗标是代数子丛。中心复旗标可选固定复适配基，链只有零与全空间。另在固定 Betti 整格上，将各有理权空间与整格相交得到饱和子格。逐层扩基得到权适配整基，固定 d 后不随 k 变化。这两种基一般不同。评价行 e 在后者坐标固定。算术平移行只在有限精度下运输，不要求它们拥有统一的阿基米德高度界。原文第 3070–3094 行说明了运输方向。Lean 中仍需构造具体的 Soft 和 precise 数据。
+## 8. Attribution and proof obligations
 
-**指标范围。** 固定 d,n 后，旗标范围可以取 $N\ge\max(n,2d)$，而权与 Hodge 指标的界仍取 $a=2d$。前者不能代入后者。由于非正层为全空间且超过 n 的层为零，望远镜求和给出
-$$
-h(B')=\sum_{j=0}^{n}j\dim\operatorname{gr}^j B'=\sum_{j=1}^{n}\dim B'^j.
-$$
+We use the approximation, packet returns, comparison, flag states, mean bound and fixed-point period orbit statements of M. Section 5A gives a proposed direct check in the one-point case. Section 6 uses the full group to avoid a separate subgroup-germ argument. These are the steps for which this note assumes responsibility.
 
-**整格交叉核查。** 在网格上，评价矩阵按列除去对角因子后，元素为 $\prod_i\binom{\nu_i}{\mu_i}$，是整单位下三角矩阵。于是由 $v_2(n!)\le n$ 可将 §5A 的上界写成 $(m_k+1)d\binom{d+6}{6}$。此处固定 d，再令 k 趋于无穷。
+The [Lean files](README.md#lean-verification-boundary) verify conditional algebraic and combinatorial statements. The construction of the actual integral lattice and the proof of index divisibility remain open in the formalization. The geometric system, the comparison of flags and its application to the mean bound also remain to be instantiated. In particular, the definitions of `PointingSpread` and `Sites` alone supply no proof of their hypotheses.
