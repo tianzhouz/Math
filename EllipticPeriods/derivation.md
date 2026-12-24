@@ -6,10 +6,10 @@ We use [M, *Monodromy and algebraic relations among periods*](https://github.com
 
 ## 1. Statement and coordinates
 
-Let $`E`$ be the smooth curve $`Y^2=4X^3-g_2X-g_3`$ over $`\overline{\mathbb Q}`$ with $`\operatorname{End}_{\mathbb C}(E)=\mathbb Z`$. Choose a period basis $`\omega_1,\omega_2`$ and write $`\eta_i=\zeta(z+\omega_i)-\zeta(z)`$. For $`P=(\wp(u),\wp'(u))`$ of infinite order, the proposed bound is
+Let $`E`$ be the smooth curve $`Y^2=4X^3-g_2X-g_3`$ over $`\overline{\mathbb Q}`$ with $`\mathrm{End}_{\mathbb C}(E)=\mathbb Z`$. Choose a period basis $`\omega_1,\omega_2`$ and write $`\eta_i=\zeta(z+\omega_i)-\zeta(z)`$. For $`P=(\wp(u),\wp'(u))`$ of infinite order, the proposed bound is
 
 ```math
-\operatorname{trdeg}_{\overline{\mathbb Q}}
+\mathrm{trdeg}_{\overline{\mathbb Q}}
 \overline{\mathbb Q}(\omega_1,\omega_2,\eta_1,\eta_2,u,\zeta(u),\wp(u))\ge 6.
 ```
 
@@ -64,7 +64,7 @@ For algebraic $`P`$, apply the period orbit bound in M (lines 3210–3223) to re
 Put $`H=H_1(E,\mathbb Q)`$ and take
 
 ```math
-A_d=\operatorname{Sym}^d(H^\vee\oplus H^\vee\oplus V^\vee),
+A_d=\mathrm{Sym}^d(H^\vee\oplus H^\vee\oplus V^\vee),
 \qquad q=\binom{d+6}{6}.
 ```
 
@@ -85,7 +85,7 @@ The equations are the kernels of the dual covariant derivatives of the row throu
 The scalar jets have at most the following dimension, whether or not the jet map is onto.
 
 ```math
-\operatorname{codim} F^j_p\le\binom{r+j-1}{r}.
+\mathrm{codim} F^j_p\le\binom{r+j-1}{r}.
 ```
 
 In the local Betti marking a horizontal vector $`Q`$ pairs to $`Q(c(P(w))^{-1}\sigma(w))`$. At the center the matrix inside this expression is the identity. Thus $`e`$ kills the first positive step there. This needs a separate argument at the receiving points.
@@ -205,7 +205,7 @@ Use a horizontal Betti marking in a simply connected chart. Write $`B^j(p)`$ for
 For fixed $`d,n`$ the flag varies holomorphically near the center. On a smaller chart its derivative is bounded. Uniformly on the fine sheet, for every fixed $`C>0`$,
 
 ```math
-\operatorname{dist}(B^\bullet(p),B^\bullet(x_0))
+\mathrm{dist}(B^\bullet(p),B^\bullet(x_0))
 \le C_{d,n}\lVert p-x_0\rVert=o(e^{-Ck}).
 ```
 
@@ -231,7 +231,7 @@ All packets project to the same fine sheet. At the recorded precision, transport
 Theorem 5.2 of M gives a lower bound $`\eta_0(\beta_+)>0`$ independent of the fixed ranges and grids. Since all replacement flags have the same step dimensions, the upper limit in Proposition 7.1 bounds the center itself. The filtration is full for nonpositive indices and zero above $`n`$, so telescoping gives
 
 ```math
-h(B')=\sum_{j=0}^n j\dim\operatorname{gr}^j B'
+h(B')=\sum_{j=0}^n j\dim\mathrm{gr}^j B'
 =\sum_{j=1}^n\dim B'^j.
 ```
 
@@ -255,7 +255,7 @@ Suppose $`r\le5`$. Summing the codimension bound in §4 gives
 
 Choose an integer $`L>C_0`$ and put $`n=Ld`$. The ratio is at most $`L^6`$ by comparing the six factors. Any integer $`d>L^6/(L-C_0)`$ contradicts §5B. Thus $`r\ge6`$, conditional on the inputs and their application above.
 
-For the stronger statement let $`s=\operatorname{rank}d\Phi_{x_0}`$. The first two columns of the true comparison matrix are constant. In the convention of §1,
+For the stronger statement let $`s=\mathrm{rank}d\Phi_{x_0}`$. The first two columns of the true comparison matrix are constant. In the convention of §1,
 
 ```math
 \Theta=dc\,c^{-1}=
